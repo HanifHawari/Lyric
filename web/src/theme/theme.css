@@ -1,0 +1,55 @@
+/* Per-song theme (theme/sync.ts writes these on <html>). Registered as colors so a new song's
+   colors morph in instead of snapping; initial values = the reference video's palette. */
+@property --lv-primary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2b2bff;
+}
+@property --lv-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e6ff3a;
+}
+@property --lv-bright {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e6ff3a;
+}
+@property --lv-deep {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2b2bff;
+}
+@property --lv-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0a0a0f;
+}
+@property --lv-paper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --lv-glow-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ff2d7a;
+}
+@property --lv-glow-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1cc6dc;
+}
+
+:root {
+  --lv-motif: none; /* list of background layers in currentColor (theme/motif.ts) */
+  transition:
+    --lv-primary 900ms ease,
+    --lv-accent 900ms ease,
+    --lv-bright 900ms ease,
+    --lv-deep 900ms ease,
+    --lv-ink 900ms ease,
+    --lv-paper 900ms ease,
+    --lv-glow-a 900ms ease,
+    --lv-glow-b 900ms ease;
+}

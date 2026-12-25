@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>lyric-viz helper test</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: #0a0a0f; color: #eee; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px; }
+  .conn { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; background: #333; }
+  .conn.connected { background: #1d6b3a; }
+  .conn.disconnected { background: #8a1f2d; }
+  .url { color: #888; font-size: 13px; margin-left: 8px; }
+  .hint { margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: #2a1d10; color: #ffcf8a; }
+  .hint code { background: #0004; padding: 1px 5px; border-radius: 4px; }
+  h1 { margin: 28px 0 4px; font-size: clamp(24px, 4vw, 40px); }
+  .sub { color: #aaa; }
+  .badge { display: inline-block; margin-top: 14px; padding: 3px 10px; border-radius: 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; background: #444; }
+  .badge.playing { background: #1db954; color: #000; }
+  .badge.paused { background: #e6ff3a; color: #000; }
+  .time { margin-top: 18px; font: 700 32px/1 ui-monospace, monospace; }
+  .bar { margin-top: 10px; height: 6px; border-radius: 3px; background: #222; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: #2b2bff; }
+  .stats { margin-top: 10px; color: #888; font-size: 13px; }
+  h2 { margin: 28px 0 8px; font-size: 14px; color: #aaa; text-transform: uppercase; letter-spacing: .05em; }
+  #log { font: 13px/1.6 ui-monospace, monospace; }
+  #log div { border-bottom: 1px solid #1a1a22; }
+  #log .ev { color: #e6ff3a; }
+  pre { background: #14141c; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; max-height: 240px; }
+  .lyrics { margin-top: 10px; padding: 18px; border-radius: 10px; background: #14141c; text-align: center; }
+  .line { min-height: 1.5em; }
+  .line.dim { color: #666; }
+  .line.cur { margin: 6px 0; font-size: clamp(20px, 3vw, 30px); font-weight: 800; color: #e6ff3a; }
+</style>
+</head>
+<body>
+<main>
+  <span id="conn" class="conn">connecting</span><span id="url" class="url"></span>
+  <div id="hint" class="hint" hidden>Belum nyambung ke helper. Jalankan <code>python helper.py</code> di terminal. Halaman ini nyambung sendiri tiap 2 detik.</div>
+
+  <h1 id="title">—</h1>
+  <div id="artist" class="sub"></div>
+  <span id="badge" class="badge">—</span>
+
+  <div id="time" class="time">0:00.0 / 0:00.0</div>
+  <div class="bar"><div id="progress"></div></div>
+  <div id="stats" class="stats"></div>
+
+  <h2>Lirik (per baris, cek sinkron M2)</h2>
+  <div id="lyricsStatus" class="stats">belum ada data lirik</div>
+  <div class="lyrics">
+    <div id="prevLine" class="line dim"></div>
+    <div id="curLine" class="line cur"></div>
+    <div id="nextLine" class="line dim"></div>
+  </div>
+
+  <h2>Event (ganti lagu / play-pause / seek)</h2>
+  <div id="log"></div>
+
+  <h2>Pesan terakhir</h2>
+  <pre id="raw">—</pre>
+</main>
+<script>
+  // Minimal test client for the helper's `state` messages (PRD 6.4). No dependencies.
+  const params = new URLSearchParams(location.search);
+  const WS_URL = params.get("ws") || "ws://localhost:8765";
+  const SEEK_THRESHOLD_MS = 1500;
+  const $ = (id) => document.getElementById(id);
+
+  let state = null;
+  let lyrics = null;
+  let shownLine = null; // "<trackId>:<index>" currently rendered, to skip redundant DOM writes
+  let received = 0;
+  let lastDrift = null;
+  let disconnectedSince = null;
+
+  $("url").textContent = WS_URL;
+
+  function fmt(ms) {
+    const total = Math.max(0, Math.floor(ms / 100));
+    const tenths = total % 10;
+    const secs = Math.floor(total / 10) % 60;
+    const mins = Math.floor(total / 600);
+    return `${mins}:${String(secs).padStart(2, "0")}.${tenths}`;
+  }
+
+  function positionAt(s, atMs) {
+    return s.status === "playing" ? s.positionMs + (atMs - s.sampledAt) : s.positionMs;
+  }
+
+  function setConn(kind) {
+    const el = $("conn");
+    el.textContent = kind;
+    el.className = `conn ${kind}`;
+    if (kind === "disconnected") disconnectedSince ??= Date.now();
+    if (kind === "connected") disconnectedSince = null;
+  }
+
+  function addLog(text, isEvent) {
+    const row = document.createElement("div");
+    row.textContent = `${new Date().toLocaleTimeString()}  ${text}`;
+    if (isEvent) row.className = "ev";
+    $("log").prepend(row);
+    while ($("log").children.length > 30) $("log").lastChild.remove();
+  }
+
+  function onState(msg) {
+    received += 1;
+    const events = [];
+    if (!state) {
+      events.push("first");
+    } else {
+      const predicted = positionAt(state, msg.sampledAt);
+      lastDrift = msg.positionMs - predicted;
+      if ((state.track && state.track.id) !== (msg.track && msg.track.id)) events.push("track");
+      else {
+        if (state.status !== msg.status) events.push("status");
+        if (msg.track && Math.abs(lastDrift) > SEEK_THRESHOLD_MS) events.push("seek");
+      }
+    }
+    state = msg;
+
+    $("title").textContent = msg.track ? msg.track.title : "(idle, tidak ada lagu)";
+    $("artist").textContent = msg.track ? `${msg.track.artist} · ${msg.track.album}` : "";
+    $("badge").textContent = msg.status;
+    $("badge").className = `badge ${msg.status}`;
+    $("raw").textContent = JSON.stringify(msg, null, 2);
+
+    if (events.length) {
+      const where = msg.track ? `${fmt(msg.positionMs)}  ${msg.track.artist} - ${msg.track.title}` : "";
+      addLog(`${events.join("+").padEnd(12)} ${msg.status.padEnd(8)} ${where}`, true);
+    }
+  }
+
+  const LYRICS_LABEL = {
+    loading: "mencari lirik…",
+    synced: "synced",
+    plain: "plain (tanpa timing, nanti tampil judul saja)",
+    instrumental: "instrumental",
+    notfound: "lirik tidak ditemukan di LRCLIB",
+  };
+
+  function onLyrics(msg) {
+    lyrics = msg;
+    shownLine = null;
+    const sung = msg.lines.filter((l) => l.text).length;
+    $("lyricsStatus").textContent =
+      `${LYRICS_LABEL[msg.status] || msg.status}${msg.status === "synced" ? ` · ${sung} baris` : ""}`;
+    addLog(`lyrics       ${msg.status}${msg.status === "synced" ? ` (${sung} baris)` : ""}`, true);
+  }
+
+  // Enhanced LRC word tags (<mm:ss.xx>) are kept in the text by the helper; hide them here.
+  const cleanLine = (line) => (line ? line.text.replace(/<\d+:\d+(?:[.:]\d+)?>/g, "").trim() || "♪" : "");
+
+  function lineIndexAt(lines, pos) {
+    let idx = -1;
+    for (let i = 0; i < lines.length && lines[i].t <= pos; i++) idx = i;
+    return idx;
+  }
+
+  function renderLyrics(now) {
+    const active = state && state.track && lyrics && lyrics.trackId === state.track.id && lyrics.status === "synced";
+    const key = active ? `${lyrics.trackId}:${lineIndexAt(lyrics.lines, positionAt(state, now))}` : "none";
+    if (key === shownLine) return;
+    shownLine = key;
+    if (!active) {
+      $("prevLine").textContent = $("curLine").textContent = $("nextLine").textContent = "";
+      return;
+    }
+    const idx = Number(key.split(":")[1]);
+    $("prevLine").textContent = cleanLine(lyrics.lines[idx - 1]);
+    $("curLine").textContent = idx < 0 ? "…" : cleanLine(lyrics.lines[idx]);
+    $("nextLine").textContent = cleanLine(lyrics.lines[idx + 1]);
+  }
+
+  function connect() {
+    setConn("connecting");
+    const ws = new WebSocket(WS_URL);
+    ws.onopen = () => setConn("connected");
+    ws.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.type === "state") onState(msg);
+      if (msg.type === "lyrics") onLyrics(msg);
+    };
+    ws.onclose = () => {
+      setConn("disconnected");
+      setTimeout(connect, 2000);
+    };
+  }
+
+  // Position display runs on rAF, extrapolated from the last state message.
+  function frame() {
+    const now = Date.now();
+    if (state && state.track) {
+      const dur = state.track.durationMs;
+      const pos = Math.min(positionAt(state, now), dur || Infinity);
+      $("time").textContent = `${fmt(pos)} / ${fmt(dur)}`;
+      $("progress").style.width = dur ? `${(pos / dur) * 100}%` : "0";
+    } else {
+      $("time").textContent = "0:00.0 / 0:00.0";
+      $("progress").style.width = "0";
+    }
+    const since = state ? ((now - state.sampledAt) / 1000).toFixed(1) : "-";
+    const drift = lastDrift === null ? "-" : `${lastDrift > 0 ? "+" : ""}${lastDrift} ms`;
+    $("stats").textContent = `pesan diterima: ${received} · pesan terakhir: ${since}s lalu · koreksi terakhir: ${drift}`;
+    $("hint").hidden = !(disconnectedSince && now - disconnectedSince > 3000);
+    renderLyrics(now);
+    requestAnimationFrame(frame);
+  }
+
+  connect();
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

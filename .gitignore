@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+helper/cache/
+.env
+helper/.browser/
+*.tsbuildinfo
+
+# reference videos the user drops in (not ours to publish, and large)
+*.mp4
+*.mov
+*.webm
+
+# working notes kept on this machine only (not published)
+CLAUDE.md
+PRD.md
+TASKS.md
+docs/
+.claude/

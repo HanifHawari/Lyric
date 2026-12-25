@@ -1,0 +1,17 @@
+/* Scene 2: BookParagraph */
+.lv-book-page {
+  font-family: var(--lv-font-serif);
+  color: color-mix(in oklab, var(--lv-ink) 78%, var(--lv-paper));
+  line-height: 1.62;
+  text-align: justify;
+  hyphens: auto;
+  transition: transform 700ms cubic-bezier(0.25, 0.8, 0.25, 1);
+  will-change: transform;
+}
+
+.lv-book-lyric {
+  font-family: var(--lv-font-display);
+  font-weight: 800;
+  color: color-mix(in oklab, var(--lv-deep) 55%, var(--lv-ink));
+  letter-spacing: -0.01em;
+}

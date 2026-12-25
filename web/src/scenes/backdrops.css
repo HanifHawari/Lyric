@@ -1,0 +1,160 @@
+/* Backdrops for the camera scenes (backdrops.tsx). Only transform / opacity move. */
+
+.lv-bd {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lv-bd > span {
+  position: absolute;
+}
+
+.lv-bd-glow {
+  inset: 0;
+}
+
+/* --- silk -------------------------------------------------------------------------------- */
+.lv-bd-blob {
+  translate: -50% -50%;
+  border-radius: 50%;
+  animation: lv-bd-drift 20000ms ease-in-out infinite alternate;
+}
+
+@keyframes lv-bd-drift {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate(var(--lv-dx, 0), var(--lv-dy, 0)) scale(1.15);
+  }
+}
+
+.lv-bd-sheen {
+  inset: -20% -60%;
+  animation: lv-bd-sheen 14000ms ease-in-out infinite alternate;
+}
+
+@keyframes lv-bd-sheen {
+  from {
+    transform: translateX(-30%) rotate(-4deg);
+  }
+  to {
+    transform: translateX(30%) rotate(4deg);
+  }
+}
+
+/* --- ribbons / waves: a 200 %-wide periodic SVG slid by half its width -------------------- */
+.lv-bd-ribbon {
+  left: -10%;
+  width: 120%;
+  height: 34vh;
+  margin-top: -17vh;
+}
+
+.lv-bd-wave {
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.lv-bd-slide {
+  display: block;
+  width: 200%;
+  height: 100%;
+  animation: lv-bd-slide 20000ms linear infinite;
+}
+
+@keyframes lv-bd-slide {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* --- stripes ----------------------------------------------------------------------------- */
+.lv-bd-stripes {
+  inset: -20vh;
+  animation: lv-bd-run 2400ms linear infinite;
+}
+
+@keyframes lv-bd-run {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(var(--lv-run, 17vh));
+  }
+}
+
+/* --- dots -------------------------------------------------------------------------------- */
+.lv-bd-dots {
+  inset: -10%;
+  background-size: 2.4vh 2.4vh;
+  animation: lv-bd-breathe 9000ms ease-in-out infinite alternate;
+}
+
+@keyframes lv-bd-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.lv-bd-spot {
+  left: 50%;
+  top: 50%;
+  width: 90vh;
+  height: 90vh;
+  margin: -45vh 0 0 -45vh;
+  border-radius: 50%;
+  animation: lv-bd-drift 12000ms ease-in-out infinite alternate;
+}
+
+/* --- prism ------------------------------------------------------------------------------- */
+.lv-bd-tile {
+  translate: -50% -50%;
+  animation: lv-bd-tile 20000ms ease-in-out infinite alternate;
+}
+
+.lv-bd-tile svg,
+.lv-bd-float svg,
+.lv-bd-neon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@keyframes lv-bd-tile {
+  from {
+    transform: translateY(-3vh) rotate(-12deg);
+  }
+  to {
+    transform: translateY(3vh) rotate(12deg);
+  }
+}
+
+/* --- in the 3D world --------------------------------------------------------------------- */
+.lv-bd-float,
+.lv-bd-neon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+
+.lv-bd-spin {
+  animation: lv-bd-spin 12000ms linear infinite;
+}
+
+@keyframes lv-bd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

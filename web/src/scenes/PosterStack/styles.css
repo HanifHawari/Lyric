@@ -1,0 +1,209 @@
+/* Scene: PosterStack. A poster column of extruded capitals and italic serif words, a camera
+   flying down it (reference video "Self Aware … 3D Lyrics"; background is our own). 3D chain:
+   stage > drift > punch > cam > arrive > row, all preserve-3d with no opacity / filter /
+   overflow; the motion blur sits on the flat lens around the stage. */
+
+.lv-ps-shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 30%, rgba(0, 0, 0, 0.55) 100%);
+  pointer-events: none;
+}
+
+.lv-ps-lens,
+.lv-ps-stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* The blur's filter surface exists all the time (creating it per blur re-flattened the 3D stage). */
+.lv-ps-lens {
+  filter: blur(0px);
+  will-change: filter;
+}
+
+.lv-ps-stage {
+  perspective: 110vh;
+  perspective-origin: 50% 50%;
+}
+
+.lv-ps-drift,
+.lv-ps-punch,
+.lv-ps-cam,
+.lv-ps-arrive {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.lv-ps-drift {
+  animation: lv-ps-drift 13000ms ease-in-out infinite alternate;
+}
+
+@keyframes lv-ps-drift {
+  from {
+    transform: rotateY(-3deg) rotateX(1deg);
+  }
+  to {
+    transform: rotateY(3deg) rotateX(-1deg);
+  }
+}
+
+.lv-ps-cam {
+  transition: transform 480ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* A new block: the column swings in from the depths under the flash. */
+.lv-ps-arrive {
+  animation: lv-ps-arrive 700ms cubic-bezier(0.16, 0.84, 0.3, 1) both;
+}
+
+@keyframes lv-ps-arrive {
+  from {
+    transform: translateZ(-160vh) rotateY(30deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.lv-ps-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: lv-ps-flash 480ms ease-out both;
+}
+
+@keyframes lv-ps-flash {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* --- rows ---------------------------------------------------------------------------------- */
+.lv-ps-row,
+.lv-ps-under,
+.lv-ps-flare {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+
+.lv-ps-row {
+  width: max-content; /* else capped at the 50 % right of "left" */
+  white-space: nowrap;
+  transform-style: preserve-3d;
+}
+
+.lv-ps-bold {
+  display: block;
+  font-family: var(--lv-font-condensed);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+
+.lv-ps-serif {
+  display: block;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+}
+
+/* Capitals spelled out: each letter pops up from a little below. */
+.lv-ps-l {
+  display: inline-block;
+}
+
+.lv-ps-l.lv-enter {
+  animation: lv-ps-letter 200ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+@keyframes lv-ps-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em) scaleY(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Italic words slide in from the side. */
+.lv-ps-slide {
+  animation: lv-ps-slide 280ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes lv-ps-slide {
+  from {
+    opacity: 0;
+    transform: translateX(0.8em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The colored line under the sung word, drawn left to right. */
+.lv-ps-under {
+  height: 0.55vh;
+  border-radius: 0.3vh;
+  box-shadow: 0 0.5vh 1vh rgba(0, 0, 0, 0.45);
+}
+
+.lv-ps-under.lv-enter {
+  animation: lv-ps-under 320ms cubic-bezier(0.3, 0.8, 0.3, 1) both;
+}
+
+@keyframes lv-ps-under {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* A soft lens flare on the sung word. */
+.lv-ps-flare {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.22) 22%, transparent 62%);
+  pointer-events: none;
+}
+
+.lv-ps-flare.lv-enter {
+  animation: lv-ps-flare 900ms ease-out both;
+}
+
+@keyframes lv-ps-flare {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.45;
+    scale: 1;
+  }
+}
+
+.lv-ps-credit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3.5vh;
+  text-align: center;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-style: italic;
+  font-size: clamp(11px, 1.6vh, 18px);
+}

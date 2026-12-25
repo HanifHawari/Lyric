@@ -1,0 +1,112 @@
+/* 3D backdrops (depth.tsx). Only transform / opacity loop; everything else is static. */
+
+/* --- FloorGrid ------------------------------------------------------------------------------ */
+.lv-floor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 42vh;
+  perspective-origin: 50% var(--lv-horizon, 58%);
+}
+
+/* Glow sitting on the horizon (a low sun / city light). */
+.lv-floor-sun {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--lv-horizon, 58%) - 34vh);
+  height: 34vh;
+  background: radial-gradient(ellipse 46% 70% at 50% 100%, var(--lv-floor-glow), transparent 72%);
+}
+
+/* The floor lies flat (rotateX 90deg around the screen's bottom edge) and runs away from the
+   viewer; with the perspective origin on the horizon line, that line is its vanishing line.
+   Kept as small as the view allows (a big 3D layer is what costs GPU time): its far edge and
+   side edges only show within ~8.5vh of the horizon (camera 42vh above the floor: an edge at
+   depth d shows 42 * 42 / (42 + d) vh below it), where .lv-floor-fade covers them. */
+.lv-floor-plane {
+  position: absolute;
+  left: -200vw;
+  right: -200vw;
+  bottom: 0;
+  height: 240vh;
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+}
+
+/* Screen-space fade over the far floor (cheaper than masking the 3D plane). */
+.lv-floor-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--lv-horizon, 58%);
+  height: 10vh;
+  background: linear-gradient(to bottom, var(--lv-floor-bg) 0%, var(--lv-floor-bg) 30%, transparent 100%);
+}
+
+/* The horizon line itself, glowing. */
+.lv-floor-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--lv-horizon, 58%);
+  height: 0.35vh;
+  background: linear-gradient(to right, transparent, var(--lv-floor-glow) 20%, var(--lv-floor-glow) 80%, transparent);
+}
+
+.lv-floor-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12vh;
+  bottom: 0;
+  background-image:
+    linear-gradient(to right, var(--lv-floor-line) 0.28vh, transparent 0.28vh),
+    linear-gradient(to bottom, var(--lv-floor-line) 0.28vh, transparent 0.28vh);
+  background-size: 12vh 12vh;
+  background-position: 50% 0;
+  animation: lv-floor-run 1400ms linear infinite;
+}
+
+@keyframes lv-floor-run {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(12vh); /* one cell: the loop is seamless */
+  }
+}
+
+/* --- Starfield ------------------------------------------------------------------------------ */
+.lv-stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lv-star {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 999px;
+  background: linear-gradient(to top, transparent, currentColor);
+  transform-origin: 50% 100%;
+  animation: lv-star-fly 2600ms cubic-bezier(0.55, 0, 1, 0.45) infinite;
+}
+
+/* Moves outward along the streak's own (rotated) up axis, stretching as it speeds up. */
+@keyframes lv-star-fly {
+  0% {
+    transform: translateY(calc(var(--lv-star-reach) * -0.06)) scaleY(0.2);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(calc(var(--lv-star-reach) * -1)) scaleY(1.5);
+    opacity: 1;
+  }
+}

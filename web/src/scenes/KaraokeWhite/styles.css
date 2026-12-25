@@ -1,0 +1,35 @@
+/* Scene 4: KaraokeWhite */
+.lv-karaoke-word {
+  transition:
+    opacity 140ms ease-out,
+    filter 140ms ease-out;
+}
+
+/*
+ * Sub: one giant letter. Every letter of the word is mounted at once, stacked; each is visible
+ * only during its slot (animation delay = slot start, negative for slots already running), so
+ * the letters advance with the song without any React re-render and freeze when paused.
+ */
+.lv-letter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  animation-name: lv-letter-on;
+  animation-timing-function: linear;
+}
+
+.lv-letter-last {
+  animation-fill-mode: forwards;
+}
+
+@keyframes lv-letter-on {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+  }
+}

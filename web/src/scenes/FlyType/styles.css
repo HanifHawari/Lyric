@@ -1,0 +1,209 @@
+/* Scene 13: FlyType. A camera flying from word to word through 3D space (reference video 1's
+   animation; backgrounds are our own, backdrops.tsx). 3D rule: stage / drift / cam / pull / word
+   / text / letter keep preserve-3d with no opacity, filter or overflow; the motion-blur filter
+   sits on the flat lens around the stage, fades on leaves or flattened words. */
+
+.lv-fly-lens,
+.lv-fly-stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* The motion-blur filter's surface exists all the time: creating it when a blur starts (and
+   dropping it after) re-flattened the whole 3D stage, a 100-350 ms hitch now and then. */
+.lv-fly-lens {
+  filter: blur(0px);
+  will-change: filter;
+}
+
+.lv-fly-stage {
+  perspective: 100vh;
+  perspective-origin: 50% 50%;
+}
+
+.lv-fly-drift,
+.lv-fly-cam,
+.lv-fly-pull {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* Handheld sway over the camera moves (song-synced phase). */
+.lv-fly-drift {
+  animation: lv-fly-drift 12000ms ease-in-out infinite alternate;
+}
+
+@keyframes lv-fly-drift {
+  from {
+    transform: rotateZ(-1.5deg) rotateY(-3deg);
+  }
+  to {
+    transform: rotateZ(1.5deg) rotateY(3deg);
+  }
+}
+
+/* The camera rig: target from path.ts per word, flown by the transition (duration per move). */
+.lv-fly-cam {
+  transition: transform 400ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* New section: the camera starts inside the giant first word and pulls back out. */
+.lv-fly-pull {
+  animation: lv-fly-pull 640ms cubic-bezier(0.16, 0.8, 0.25, 1) both;
+}
+
+@keyframes lv-fly-pull {
+  from {
+    transform: translateZ(78vh);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.lv-fly-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: lv-fly-flash 380ms ease-out both;
+}
+
+@keyframes lv-fly-flash {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* --- words ------------------------------------------------------------------------------- */
+.lv-fly-word {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max-content; /* else capped at the 50 % left of "left" and pushed off center */
+  translate: -50% -50%;
+  transform-style: preserve-3d;
+}
+
+/* The held word drifts toward the camera and turns a little (duration: the word + the next move). */
+.lv-fly-creep {
+  transform-style: preserve-3d;
+  animation: lv-fly-creep 1000ms cubic-bezier(0.25, 0.1, 0.5, 1) both;
+}
+
+@keyframes lv-fly-creep {
+  from {
+    transform: translateZ(calc(var(--lv-creep, 0vh) * -0.4)) rotateZ(var(--lv-turn0, 0deg));
+  }
+  to {
+    transform: translateZ(var(--lv-creep, 0vh)) rotateZ(var(--lv-turn1, 0deg));
+  }
+}
+
+.lv-fly-text {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  transform-style: preserve-3d;
+}
+
+.lv-fly-text.is-past {
+  transform-style: flat;
+  opacity: 0.36;
+  transition: opacity 400ms ease-out;
+}
+
+.lv-fly-text.is-gone {
+  opacity: 0;
+}
+
+.lv-fly-text.is-reflect {
+  transform-style: flat;
+  -webkit-box-reflect: below -0.2em linear-gradient(transparent 45%, rgba(255, 255, 255, 0.3));
+}
+
+.lv-fly-l {
+  display: inline-block;
+  transform-style: preserve-3d;
+}
+
+/* Padding keeps each letter's glow inside its own box (3D layers clip what spills). */
+.lv-fly-in {
+  display: inline-block;
+  padding: 0.35em 0.1em;
+  margin: -0.35em -0.1em;
+}
+
+/* Typed in: each letter shoots out of the depths, one after another. */
+.lv-fly-type {
+  animation: lv-fly-type 200ms cubic-bezier(0.15, 0.8, 0.3, 1) both;
+}
+
+@keyframes lv-fly-type {
+  from {
+    opacity: 0;
+    transform: translateZ(-45vh) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Wide tracking closing in (W  O  K  E -> WOKE). */
+.lv-fly-track {
+  animation: lv-fly-track 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes lv-fly-track {
+  0% {
+    opacity: 0;
+    transform: translateX(var(--lv-spread, 0));
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Letters dropping in from above, tipping forward. */
+.lv-fly-drop {
+  animation: lv-fly-drop 220ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+@keyframes lv-fly-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-1.3em) rotateX(-80deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The whole word swinging round into view. */
+.lv-fly-text.lv-fly-flip {
+  transform-style: flat;
+  animation: lv-fly-flip 300ms cubic-bezier(0.2, 0.85, 0.3, 1) both;
+}
+
+@keyframes lv-fly-flip {
+  from {
+    opacity: 0;
+    transform: rotateY(-100deg) translateZ(-12vh);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

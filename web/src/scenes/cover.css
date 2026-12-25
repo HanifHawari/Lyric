@@ -1,0 +1,553 @@
+/* Album-cover visuals (cover.tsx). Only transform / opacity are animated. */
+
+@keyframes lv-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- FluidCover: blurred cover, swirling ---- */
+.lv-fluid {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.lv-fluid-fallback,
+.lv-fluid-layers,
+.lv-fluid-shade {
+  position: absolute;
+  inset: 0;
+}
+
+.lv-fluid-layers {
+  animation: lv-fade-in 900ms ease-out both;
+}
+
+/* A 40 px canvas stretched over the screen: the GPU's smooth scaling does the blurring. */
+.lv-fluid-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax 0 0 -75vmax;
+  will-change: transform;
+}
+
+@keyframes lv-fluid-swirl {
+  from {
+    transform: translate(var(--lv-fx, 0), var(--lv-fy, 0)) rotate(0deg) scale(var(--lv-fs, 1));
+  }
+  to {
+    transform: translate(var(--lv-fx, 0), var(--lv-fy, 0)) rotate(var(--lv-fturn, 360deg)) scale(var(--lv-fs, 1));
+  }
+}
+
+.lv-fluid-layer-0 {
+  animation: lv-fluid-swirl 48s linear infinite;
+}
+
+.lv-fluid-layer-1 {
+  --lv-fx: 28vmax;
+  --lv-fy: -22vmax;
+  --lv-fs: 0.62;
+  --lv-fturn: -360deg;
+  opacity: 0.8;
+  animation: lv-fluid-swirl 34s linear infinite;
+}
+
+.lv-fluid-layer-2 {
+  --lv-fx: -30vmax;
+  --lv-fy: 24vmax;
+  --lv-fs: 0.55;
+  opacity: 0.7;
+  animation: lv-fluid-swirl 41s linear infinite;
+}
+
+/* Film grain: a noise tile jittering in steps. */
+@keyframes lv-grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-3%, 2%);
+  }
+  40% {
+    transform: translate(2%, -3%);
+  }
+  60% {
+    transform: translate(-2%, -1%);
+  }
+  80% {
+    transform: translate(3%, 3%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+.lv-grain {
+  position: absolute;
+  inset: -10%;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: lv-grain 0.9s steps(5) infinite;
+  pointer-events: none;
+}
+
+/* ---- LivingCover: floating card ---- */
+.lv-cover {
+  position: absolute;
+  perspective: 120vh;
+}
+
+.lv-cover-3d {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* A new block: the card flies in from the back (no opacity: it would flatten the 3D). */
+@keyframes lv-cover-enter {
+  from {
+    transform: translate3d(-8%, 6%, -70vh) rotateY(-40deg) rotateX(10deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.lv-cover-enter {
+  animation: lv-cover-enter 1700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Over the block the camera dollies slowly toward the card. */
+@keyframes lv-cover-push {
+  from {
+    transform: translateZ(-5vh);
+  }
+  to {
+    transform: translateZ(6vh);
+  }
+}
+
+.lv-cover-push {
+  animation: lv-cover-push 8s linear both;
+}
+
+@keyframes lv-cover-tilt-x {
+  from {
+    transform: rotateX(calc(7deg * var(--lv-tilt, 1)));
+  }
+  to {
+    transform: rotateX(calc(-7deg * var(--lv-tilt, 1)));
+  }
+}
+
+@keyframes lv-cover-tilt-y {
+  from {
+    transform: rotateY(calc(-13deg * var(--lv-tilt, 1))) translateY(calc(-1.5% * var(--lv-tilt, 1)));
+  }
+  to {
+    transform: rotateY(calc(13deg * var(--lv-tilt, 1))) translateY(calc(1.5% * var(--lv-tilt, 1)));
+  }
+}
+
+.lv-cover-tilt-x {
+  animation: lv-cover-tilt-x 11s ease-in-out infinite alternate;
+}
+
+.lv-cover-tilt-y {
+  animation: lv-cover-tilt-y 17s ease-in-out infinite alternate;
+}
+
+.lv-cover-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--lv-cover-radius);
+  box-shadow:
+    0 3.2vh 6vh rgba(0, 0, 0, 0.6),
+    0 0 9vh var(--lv-cover-glow);
+  transform: translateZ(-1px);
+}
+
+.lv-cover-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate; /* the light leak blends with the picture only */
+  border-radius: var(--lv-cover-radius);
+  background: #111;
+}
+
+.lv-cover-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* Ken Burns: the picture is a little larger than the card and drifts / zooms inside it. */
+@keyframes lv-cover-kb {
+  from {
+    transform: scale(1) translate(0, 0);
+  }
+  to {
+    transform: scale(1.14) translate(var(--lv-kb-x, 3%), var(--lv-kb-y, 2%));
+  }
+}
+
+.lv-cover-kb {
+  position: absolute;
+  inset: -7%;
+  background-size: cover;
+  background-position: center;
+  animation: lv-cover-kb 26s ease-in-out infinite alternate;
+}
+
+.lv-cover-initials {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--lv-font-display);
+  font-weight: 900;
+  font-size: calc(var(--lv-cover-size) * 0.3);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Light that slides across as the card turns (same loop as the Y tilt). */
+@keyframes lv-cover-light {
+  from {
+    transform: translate(16%, -6%);
+  }
+  to {
+    transform: translate(-16%, 6%);
+  }
+}
+
+.lv-cover-light {
+  position: absolute;
+  inset: -35%;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.06) 30%, transparent 50%);
+  mix-blend-mode: soft-light;
+  animation: lv-cover-light 17s ease-in-out infinite alternate;
+}
+
+/* Glare: a bright band sweeps across, then rests. */
+@keyframes lv-cover-glare {
+  0% {
+    transform: translateX(0) skewX(-16deg);
+  }
+  38%,
+  100% {
+    transform: translateX(330%) skewX(-16deg);
+  }
+}
+
+.lv-cover-glare {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -55%;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2) 45%, rgba(255, 255, 255, 0.32) 50%, rgba(255, 255, 255, 0.2) 55%, transparent);
+  animation: lv-cover-glare 7.5s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+
+/* Film light leak: a warm, colored glow drifting across the picture. */
+@keyframes lv-cover-leak {
+  0% {
+    transform: translate(-22%, 12%) rotate(0deg);
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(20%, -14%) rotate(28deg);
+    opacity: 0.35;
+  }
+}
+
+.lv-cover-leak {
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(ellipse 30% 24% at 34% 42%, color-mix(in srgb, var(--lv-cover-leak) 65%, transparent), transparent 70%),
+    radial-gradient(ellipse 22% 18% at 62% 58%, rgba(255, 186, 110, 0.55), transparent 70%);
+  mix-blend-mode: screen;
+  animation: lv-cover-leak 13s ease-in-out infinite alternate;
+}
+
+/* Mirror image on a glossy floor, fading out downward. */
+.lv-cover-reflect {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 100%;
+  margin-top: 1.5%;
+  overflow: hidden;
+  border-radius: var(--lv-cover-radius);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.34), transparent 52%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.34), transparent 52%);
+}
+
+.lv-cover-reflect-flip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: scaleY(-1);
+}
+
+/* ---- Stage: concert beams and dust ---- */
+.lv-stage,
+.lv-motes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@keyframes lv-beam-sweep {
+  from {
+    transform: rotate(var(--lv-beam-from));
+  }
+  to {
+    transform: rotate(var(--lv-beam-to));
+  }
+}
+
+/* A cone of light from below the stage: narrow at the lamp, fading toward the top. */
+.lv-beam {
+  position: absolute;
+  bottom: -8vh;
+  height: 130vh;
+  transform-origin: 50% 100%;
+  clip-path: polygon(45% 100%, 55% 100%, 100% 0, 0 0);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--lv-beam-color) 85%, transparent),
+    color-mix(in srgb, var(--lv-beam-color) 30%, transparent) 50%,
+    transparent 90%
+  );
+  animation: lv-beam-sweep 7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes lv-mote-rise {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-112vh);
+    opacity: 0;
+  }
+}
+
+.lv-mote-rise {
+  position: absolute;
+  bottom: -3vh;
+  animation: lv-mote-rise 14s linear infinite;
+}
+
+@keyframes lv-mote-sway {
+  from {
+    transform: translateX(calc(var(--lv-sway) * -1));
+  }
+  to {
+    transform: translateX(var(--lv-sway));
+  }
+}
+
+.lv-mote {
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0.9vmin currentColor;
+  animation: lv-mote-sway 4s ease-in-out infinite alternate;
+}
+
+/* ---- Vinyl ---- */
+.lv-vinyl {
+  position: absolute;
+}
+
+@keyframes lv-vinyl-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(46%);
+  }
+}
+
+.lv-vinyl-record {
+  position: absolute;
+  inset: 2%;
+  animation: lv-vinyl-out 1100ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+
+@keyframes lv-vinyl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lv-vinyl-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 18.4%, rgba(255, 255, 255, 0.08) 18.6% 19%, transparent 19.2% 30%, rgba(0, 0, 0, 0.5) 30.2% 30.8%, transparent 31% 41%, rgba(0, 0, 0, 0.5) 41.2% 41.8%, transparent 42%),
+    repeating-radial-gradient(circle, #141416 0 0.5%, #202024 0.7%, #141416 1%),
+    #141416;
+  box-shadow:
+    0 2.5vh 5vh rgba(0, 0, 0, 0.55),
+    inset 0 0 0 0.35vh #0b0b0c;
+  animation: lv-vinyl-spin 1800ms linear infinite;
+}
+
+.lv-vinyl-label {
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 0 0 0.3vh rgba(0, 0, 0, 0.35);
+}
+
+.lv-vinyl-initials {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--lv-font-display);
+  font-weight: 900;
+  font-size: calc(var(--lv-vinyl-size) * 0.1);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* The light stays where it is while the record turns under it. */
+.lv-vinyl-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 25deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.13) 28deg,
+    transparent 62deg,
+    transparent 180deg,
+    rgba(255, 255, 255, 0.09) 212deg,
+    transparent 246deg
+  );
+  pointer-events: none;
+}
+
+.lv-vinyl-hole {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.2%;
+  height: 2.2%;
+  margin: -1.1% 0 0 -1.1%;
+  border-radius: 50%;
+  background: #0a0a0a;
+  box-shadow: 0 0 0 0.25vh rgba(200, 200, 210, 0.55);
+}
+
+/* Tone arm: pivot above-right of the record, swings in onto the outer grooves. */
+@keyframes lv-vinyl-arm-in {
+  from {
+    transform: rotate(-30deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.lv-vinyl-arm-swing {
+  position: absolute;
+  left: 142%;
+  top: 4%;
+  width: 0;
+  height: 0;
+  animation: lv-vinyl-arm-in 900ms cubic-bezier(0.34, 1.3, 0.5, 1) 900ms both;
+}
+
+.lv-vinyl-arm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+/* Over the song the head travels from the outer grooves (0.77 of the record's radius) to the
+   last grooves by the label (0.44): about 15 degrees around the pivot. Linear, phase = song
+   position, so it is steady and frozen on pause. */
+@keyframes lv-vinyl-arm-track {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(15deg);
+  }
+}
+
+.lv-vinyl-arm-track {
+  animation: lv-vinyl-arm-track 180s linear both;
+}
+
+.lv-vinyl-arm-base {
+  position: absolute;
+  width: calc(var(--lv-vinyl-size) * 0.12);
+  height: calc(var(--lv-vinyl-size) * 0.12);
+  left: calc(var(--lv-vinyl-size) * -0.06);
+  top: calc(var(--lv-vinyl-size) * -0.06);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #f2f2f4, #9a9aa2 55%, #5a5a62);
+  box-shadow: 0 0.8vh 1.6vh rgba(0, 0, 0, 0.5);
+}
+
+/* Rod from the pivot to the head on the outer grooves: (-0.12, 0.64) sizes away, 0.651 long,
+   turned 10.6 degrees from straight down. */
+.lv-vinyl-arm-rod {
+  position: absolute;
+  left: calc(var(--lv-vinyl-size) * -0.008);
+  top: 0;
+  width: calc(var(--lv-vinyl-size) * 0.016);
+  height: calc(var(--lv-vinyl-size) * 0.651);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8d8d95, #f4f4f6 45%, #a4a4ac);
+  transform: rotate(10.6deg);
+  transform-origin: 50% 0;
+  box-shadow: 0.6vh 0.8vh 1.2vh rgba(0, 0, 0, 0.45);
+}
+
+.lv-vinyl-arm-head {
+  position: absolute;
+  width: calc(var(--lv-vinyl-size) * 0.05);
+  height: calc(var(--lv-vinyl-size) * 0.09);
+  left: calc(var(--lv-vinyl-size) * -0.145);
+  top: calc(var(--lv-vinyl-size) * 0.595);
+  border-radius: calc(var(--lv-vinyl-size) * 0.01);
+  background: linear-gradient(180deg, #2a2a30, #17171a);
+  box-shadow: 0 0.6vh 1vh rgba(0, 0, 0, 0.5);
+  transform: rotate(10.6deg);
+}

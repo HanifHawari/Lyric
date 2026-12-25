@@ -1,0 +1,241 @@
+/* Scene 9: WarpTunnel. Main: four walls of text rushing toward the viewer. Sub: a word stack. */
+.lv-tunnel {
+  position: absolute;
+  inset: 0;
+  perspective: 40vh;
+  perspective-origin: 50% 50%;
+  pointer-events: none;
+}
+
+.lv-tunnel-wall {
+  position: absolute;
+  overflow: hidden;
+  font-weight: 900;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* Side walls hinge on the screen's left / right edge and run 300vh into the screen. */
+.lv-tunnel-wall.is-left,
+.lv-tunnel-wall.is-right {
+  top: 0;
+  height: 100vh;
+  width: 300vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+}
+
+.lv-tunnel-wall.is-left {
+  left: 0;
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+}
+
+.lv-tunnel-wall.is-right {
+  right: 0;
+  transform-origin: 100% 50%;
+  transform: rotateY(-90deg);
+}
+
+/* Floor and ceiling hinge on the bottom / top edge. */
+.lv-tunnel-wall.is-floor,
+.lv-tunnel-wall.is-ceiling {
+  left: 0;
+  width: 100vw;
+  height: 300vh;
+}
+
+.lv-tunnel-wall.is-floor {
+  bottom: 0;
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+}
+
+.lv-tunnel-wall.is-ceiling {
+  top: 0;
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+}
+
+.lv-tunnel-lane {
+  font-size: 9vh;
+}
+
+/* Two identical halves: sliding by one half loops seamlessly. Toward the viewer = toward the
+   hinge edge, which is the start of the left wall and the end of the right wall. */
+.lv-tunnel-lane-track {
+  display: inline-block;
+  animation: lv-lane-left 9s linear infinite;
+}
+
+.is-right .lv-tunnel-lane-track {
+  animation-name: lv-lane-right;
+}
+
+@keyframes lv-lane-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes lv-lane-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Floor / ceiling: identical rows spaced 34vh; moving the stack one row loops seamlessly. */
+.lv-tunnel-rows {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -34vh;
+  animation: lv-rows-near 900ms linear infinite;
+}
+
+.is-ceiling .lv-tunnel-rows {
+  bottom: auto;
+  top: -34vh;
+  animation-name: lv-rows-near-up;
+}
+
+.lv-tunnel-row {
+  height: 34vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11vh;
+  letter-spacing: 0.08em;
+}
+
+@keyframes lv-rows-near {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(34vh);
+  }
+}
+
+@keyframes lv-rows-near-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-34vh);
+  }
+}
+
+.lv-tunnel-core {
+  position: absolute;
+  inset: 0;
+}
+
+/* The sung word, coming out of the core. */
+.lv-warp-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lv-warp-word {
+  position: absolute;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.lv-warp-in {
+  animation: lv-warp-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes lv-warp-in {
+  from {
+    transform: translateZ(-160vh);
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    transform: translateZ(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+.lv-warp-out {
+  animation: lv-warp-out 260ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+}
+
+@keyframes lv-warp-out {
+  from {
+    transform: translateZ(0);
+    opacity: 0.9;
+    filter: blur(0);
+  }
+  to {
+    transform: translateZ(40vh);
+    opacity: 0;
+    filter: blur(10px);
+  }
+}
+
+/* --- sub: the stack ------------------------------------------------------------------------ */
+.lv-stack-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 70vh;
+  perspective-origin: 50% 64%; /* = the front word's height */
+}
+
+.lv-stack-in,
+.lv-stack {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* A new line's stack arrives from the deep. */
+.lv-stack-in {
+  animation: lv-stack-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes lv-stack-in {
+  from {
+    transform: translateZ(-120vh);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.lv-stack {
+  transition: transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.lv-stack-word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 64%;
+  height: 1.2em;
+  margin-top: -0.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  line-height: 1;
+  transition:
+    opacity 240ms ease-out,
+    filter 240ms ease-out;
+}

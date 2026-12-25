@@ -1,0 +1,290 @@
+/* Scene 7: Relay (RelayView.tsx, timeline.ts). Durations here must match timeline.ts. */
+.lv-relay-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden; /* the bezel edge clips the cards as they pass through */
+  perspective: 110vh;
+  perspective-origin: 50% 36%;
+}
+
+.lv-relay-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9vh;
+  height: 52vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.lv-relay-words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.08em 0.3em;
+  width: 84vw;
+  line-height: 1.12;
+  transform-style: preserve-3d;
+}
+
+.lv-relay-slot {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  transform-style: preserve-3d;
+}
+
+.lv-relay-card {
+  position: relative;
+  display: inline-block;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* Motion-blur copies sit exactly on their card. */
+.lv-relay-card.lv-relay-ghost-out,
+.lv-relay-card.lv-relay-ghost-in {
+  position: absolute;
+  left: 0;
+  top: 0;
+  text-shadow: none;
+}
+
+/* --- source: flip in, lift, fly out ------------------------------------------------------- */
+.lv-relay-reveal {
+  display: inline-block;
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  animation: lv-relay-reveal 220ms cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+
+@keyframes lv-relay-reveal {
+  from {
+    transform: rotateX(-92deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+
+/* Two chained animations: the later one wins once it starts (it has no backwards fill). */
+.lv-relay-out {
+  animation-name: lv-relay-lift, lv-relay-exit;
+  animation-duration: 90ms, 280ms; /* LIFT_MS, EXIT_MS */
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1), cubic-bezier(0.55, 0, 0.85, 0.35);
+  animation-fill-mode: both, forwards;
+}
+
+@keyframes lv-relay-lift {
+  from {
+    transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+  to {
+    transform: translate3d(0, -1.4vh, 10vh) rotateY(calc(var(--lv-dir) * -10deg)) scale(1.08);
+  }
+}
+
+@keyframes lv-relay-exit {
+  from {
+    transform: translate3d(0, -1.4vh, 10vh) rotateY(calc(var(--lv-dir) * -10deg)) scale(1.08);
+    filter: blur(0);
+  }
+  to {
+    transform: translate3d(var(--lv-dx, 60vw), -3vh, 16vh) rotateY(calc(var(--lv-dir) * 82deg)) scale(1.08);
+    filter: blur(4px);
+  }
+}
+
+.lv-relay-ghost-out {
+  animation: lv-relay-ghost-out 280ms cubic-bezier(0.55, 0, 0.85, 0.35) both;
+}
+
+@keyframes lv-relay-ghost-out {
+  0% {
+    transform: translate3d(0, -1.4vh, 10vh) rotateY(calc(var(--lv-dir) * -10deg)) scale(1.08);
+    opacity: 0;
+    filter: blur(3px);
+  }
+  20% {
+    opacity: var(--lv-ghost-o, 0.3);
+  }
+  100% {
+    transform: translate3d(var(--lv-dx, 60vw), -3vh, 16vh) rotateY(calc(var(--lv-dir) * 82deg)) scale(1.08);
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+/* --- destination: fly in from the bezel, land, wobble ------------------------------------ */
+.lv-relay-in {
+  animation: lv-relay-in 400ms cubic-bezier(0.12, 0.75, 0.3, 1) both; /* ENTRY_MS */
+}
+
+/* Continues the exit's spin: edge-on at the bezel, face-on in the slot. 72 % = LAND_RATIO. */
+@keyframes lv-relay-in {
+  0% {
+    transform: translate3d(var(--lv-dx, -60vw), -3vh, 16vh) rotateY(calc(var(--lv-dir) * -82deg)) scale(1.08);
+    filter: blur(4px);
+  }
+  72% {
+    transform: translate3d(0, 0.5vh, -2vh) rotateY(calc(var(--lv-dir) * 6deg)) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+    filter: none; /* no filter left on a landed card */
+  }
+}
+
+.lv-relay-ghost-in {
+  animation: lv-relay-ghost-in 400ms cubic-bezier(0.12, 0.75, 0.3, 1) both;
+}
+
+@keyframes lv-relay-ghost-in {
+  0% {
+    transform: translate3d(var(--lv-dx, -60vw), -3vh, 16vh) rotateY(calc(var(--lv-dir) * -82deg)) scale(1.08);
+    opacity: var(--lv-ghost-o, 0.3);
+    filter: blur(8px);
+  }
+  60% {
+    transform: translate3d(0, 0.5vh, -2vh) rotateY(calc(var(--lv-dir) * 6deg)) scale(1);
+    opacity: 0;
+    filter: blur(3px);
+  }
+  100% {
+    transform: translate3d(0, 0.5vh, -2vh) rotateY(calc(var(--lv-dir) * 6deg)) scale(1);
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+/* Rectangular shockwave around the word when it lands. */
+.lv-relay-shock {
+  position: absolute;
+  inset: -0.12em -0.22em;
+  border: 0.05em solid var(--lv-relay-hot);
+  border-radius: 0.22em;
+  opacity: 0;
+  pointer-events: none;
+  animation: lv-relay-shock 460ms cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes lv-relay-shock {
+  from {
+    opacity: 0.9;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45, 1.8);
+  }
+}
+
+/* Hot copy of the word on top: on while it is sung / flying, off after the next one lands. */
+.lv-relay-hot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--lv-relay-hot);
+  text-shadow: 0 0 0.28em var(--lv-relay-hot-glow);
+  pointer-events: none;
+}
+
+.lv-relay-hot-on {
+  opacity: 0;
+  animation: lv-relay-hot-on 90ms ease-out forwards;
+}
+
+@keyframes lv-relay-hot-on {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.lv-relay-hot-off {
+  opacity: 1;
+  animation: lv-relay-hot-off 220ms ease-in forwards;
+}
+
+@keyframes lv-relay-hot-off {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* The previous line's landed cards tip forward and drop toward the floor as the next line
+   flips in. */
+.lv-relay-flipout {
+  transform-origin: 50% 100%;
+  animation: lv-relay-flipout 180ms cubic-bezier(0.5, 0, 0.9, 0.5) forwards; /* FLIP_OUT_MS */
+}
+
+@keyframes lv-relay-flipout {
+  from {
+    transform: translateY(0) rotateX(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(0.7em) rotateX(-80deg);
+    opacity: 0;
+  }
+}
+
+/* --- bezel edge ---------------------------------------------------------------------------- */
+.lv-relay-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.4vw;
+  pointer-events: none;
+}
+
+.lv-relay-edge.is-right {
+  right: 0;
+}
+
+.lv-relay-edge.is-left {
+  left: 0;
+}
+
+.lv-relay-portal {
+  position: absolute;
+  inset: 0;
+  opacity: 0.45;
+}
+
+.is-right > .lv-relay-portal {
+  background: linear-gradient(to left, var(--lv-relay-portal), transparent);
+  transform-origin: 100% 50%;
+}
+
+.is-left > .lv-relay-portal {
+  background: linear-gradient(to right, var(--lv-relay-portal), transparent);
+  transform-origin: 0 50%;
+}
+
+.lv-relay-portal.lv-relay-pulse {
+  opacity: 0;
+  animation: lv-relay-pulse 380ms cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes lv-relay-pulse {
+  from {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  to {
+    opacity: 0;
+    transform: scaleX(7);
+  }
+}

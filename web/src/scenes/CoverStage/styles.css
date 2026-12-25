@@ -1,0 +1,160 @@
+/* Scene 11: CoverStage (the album cover in place of a concert video). */
+.lv-cs {
+  background: #000;
+  color: #fff;
+  letter-spacing: -0.015em;
+}
+
+/* ---- main: lyrics built in 3D beside the cover ---- */
+.lv-cs-lyrics {
+  position: absolute;
+  left: 55vw;
+  right: 5vw;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Perspective for the line falling away (slot) and for each word dropping in (line). */
+.lv-cs-slot {
+  position: relative;
+  perspective: 70vh;
+  perspective-origin: 30% 30%;
+}
+
+.lv-cs-line {
+  line-height: 1.1;
+  perspective: 70vh;
+  perspective-origin: 30% 20%;
+  text-shadow: 0 0.05em 0.22em rgba(0, 0, 0, 0.55);
+}
+
+.lv-cs-word {
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+
+.lv-cs-word.is-ahead {
+  opacity: 0;
+}
+
+/* A sung word drops in from above and from in front of the screen. */
+@keyframes lv-cs-word-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -0.75em, 16vh) rotateX(-58deg);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.lv-cs-word.is-in {
+  animation: lv-cs-word-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lv-cs-word.is-now {
+  color: var(--lv-cs-hot);
+  text-shadow:
+    0 0 0.3em color-mix(in srgb, var(--lv-cs-hot) 55%, transparent),
+    0 0.05em 0.22em rgba(0, 0, 0, 0.55);
+}
+
+/* The previous line falls away, tipping backward, mostly gone before the new words land. */
+@keyframes lv-cs-line-out {
+  0% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  30% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 1.1em, -14vh) rotateX(-52deg);
+    filter: blur(6px);
+  }
+}
+
+.lv-cs-line-out {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  animation: lv-cs-line-out 340ms cubic-bezier(0.3, 0, 0.6, 1) both;
+}
+
+.lv-cs-meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7vh;
+  font-size: 2.4vh;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- sub: the record and the big word ---- */
+.lv-csv-col {
+  position: absolute;
+  left: 53vw;
+  right: 4vw;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4vh;
+}
+
+.lv-csv-stage {
+  position: relative;
+  width: 100%;
+  height: 34vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lv-csv-word {
+  white-space: nowrap;
+  line-height: 1;
+  color: #fff;
+  text-shadow:
+    0 0 0.25em color-mix(in srgb, var(--lv-cs-hot) 45%, transparent),
+    0 0.06em 0.25em rgba(0, 0, 0, 0.5);
+}
+
+.lv-csv-line {
+  width: 100%;
+  text-align: center;
+  font-size: 3.1vh;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.lv-csv-line .is-sung {
+  color: #fff;
+}
+
+.lv-csv-line .is-now {
+  color: var(--lv-cs-hot);
+}
+
+.lv-csv-line .is-ahead {
+  color: rgba(255, 255, 255, 0.38);
+}
