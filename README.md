@@ -1,6 +1,6 @@
 # lyric-viz
 
-Lirik lagu yang sedang diputar di **Spotify desktop (Windows)** tampil sebagai animasi kata per kata, sinkron dengan lagu, di dua layar: monitor dan laptop.
+Lirik lagu yang sedang diputar di **Spotify (Windows)** tampil sebagai animasi kata per kata, sinkron dengan lagu, di dua layar: monitor dan laptop.
 
 Dibuat oleh **[HanifHawari](https://github.com/HanifHawari)**.
 
@@ -12,7 +12,7 @@ Dibuat oleh **[HanifHawari](https://github.com/HanifHawari)**.
 
 ## Kebutuhan
 
-- Windows 10 / 11 dan aplikasi Spotify desktop (bukan web player)
+- Windows 10 / 11 dan Spotify: aplikasi desktop, atau Spotify yang di-install sebagai aplikasi dari browser Brave
 - Python 3.11+
 - Node.js 20.19+
 - Google Chrome atau Microsoft Edge

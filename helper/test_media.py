@@ -15,6 +15,8 @@ from winrt.windows.media.control import (
     GlobalSystemMediaTransportControlsSessionPlaybackStatus as PlaybackStatus,
 )
 
+from media import is_spotify_app
+
 READS = 3
 GAP_SECONDS = 3.0
 
@@ -43,7 +45,7 @@ async def read_once() -> Optional[Sample]:
 
     for s in sessions:
         app_id = s.source_app_user_model_id
-        is_spotify = "spotify" in app_id.lower()
+        is_spotify = is_spotify_app(app_id)
         props = await s.try_get_media_properties_async()
         tl = s.get_timeline_properties()
         status = PlaybackStatus(s.get_playback_info().playback_status)
