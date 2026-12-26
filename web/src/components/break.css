@@ -1,0 +1,208 @@
+/* BreakScreen: album cover + title while no lyric is sung (intro / interlude / outro). */
+
+.lv-break-content {
+  position: absolute;
+  inset: 0;
+}
+
+.lv-break-exit {
+  animation: lv-break-out 450ms cubic-bezier(0.55, 0, 0.75, 0.2) both;
+  /* animation-delay comes from the component: the moment the lyrics come back */
+}
+
+@keyframes lv-break-out {
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+    filter: blur(1.2vh);
+  }
+}
+
+/* main (monitor): cover left, text right */
+.lv-break-main {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 140px);
+  padding: 0 6vw;
+}
+
+.lv-break-cover-slot {
+  position: relative;
+  flex: none;
+}
+
+.lv-break-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 2vh, 28px);
+  max-width: 42vw;
+  min-width: 0;
+}
+
+.lv-break-text.is-center {
+  align-items: center;
+  text-align: center;
+  max-width: 84vw;
+}
+
+/* sub (laptop): record + sleeve on top, text below */
+.lv-break-sub {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 4.5vh, 64px);
+}
+
+.lv-break-vinyl-slot {
+  position: relative;
+  flex: none;
+  /* the record slides 46% out to the right: shift the pair so it is centered */
+  transform: translateX(-23%);
+}
+
+.lv-break-title {
+  margin: 0;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-shadow: 0 0.6vh 3vh rgb(0 0 0 / 0.45);
+  overflow-wrap: anywhere;
+}
+
+.lv-break-word {
+  display: inline-block;
+  white-space: nowrap;
+  margin-right: 0.26em;
+}
+
+.lv-break-word:last-child {
+  margin-right: 0;
+}
+
+.lv-break-letter {
+  display: inline-block;
+  animation: lv-break-letter 700ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+
+@keyframes lv-break-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em) rotateX(-80deg) scale(0.85);
+    filter: blur(0.12em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.lv-break-artist {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(14px, 3.4vh, 52px);
+  animation: lv-break-rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 900ms both;
+}
+
+@keyframes lv-break-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5vh);
+    letter-spacing: 0.3em;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lv-break-tag {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1vh, 14px);
+  font-size: clamp(11px, 2.2vh, 28px);
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  animation: lv-break-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms both;
+}
+
+.lv-break-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.18em;
+  height: 1.1em;
+}
+
+.lv-break-eq i {
+  display: block;
+  width: 0.22em;
+  height: 100%;
+  border-radius: 0.1em;
+  transform-origin: bottom;
+  transform: scaleY(calc(var(--lv-eq-h) * 0.35));
+  animation: lv-break-eq ease-in-out infinite alternate;
+}
+
+@keyframes lv-break-eq {
+  to {
+    transform: scaleY(var(--lv-eq-h));
+  }
+}
+
+.lv-break-bar {
+  position: relative;
+  width: clamp(120px, 26vw, 520px);
+  height: clamp(3px, 0.5vh, 7px);
+  margin-top: clamp(6px, 1.5vh, 22px);
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.16);
+  animation: lv-break-rise 700ms ease-out 1100ms both;
+}
+
+.lv-break-text.is-center .lv-break-bar {
+  width: clamp(120px, 40vw, 520px);
+}
+
+.lv-break-bar-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* The fill and the glowing head slide in from the left (transform only), in step. */
+.lv-break-bar-fill,
+.lv-break-bar-run {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  animation-name: lv-break-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  /* duration and (negative) delay come from the component: the break's span in song time */
+}
+
+@keyframes lv-break-fill {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.lv-break-bar-head {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: clamp(6px, 1.2vh, 14px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: 50% -50%;
+}

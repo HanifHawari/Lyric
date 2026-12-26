@@ -6,7 +6,7 @@ import { buildTimedLines } from "../lib/timing";
 import { planScenes, titleScene } from "../scenes/plan";
 import { selectLyrics, usePlayback } from "../store/playback";
 import { useSceneNudge } from "../store/ui";
-import { DotsScreen } from "./DotsScreen";
+import { BreakScreen } from "./BreakScreen";
 import { IdleScreen } from "./IdleScreen";
 import { SceneStage } from "./SceneStage";
 import { TitleCard } from "./TitleCard";
@@ -15,7 +15,7 @@ interface ScreenProps {
   screen: ScreenKind;
 }
 
-/** Picks what to show: idle, title (loading / not found), dots, or the lyrics scenes (PRD 7.5). */
+/** Picks what to show: idle, break screen (loading / intro / breaks), title (not found), or the lyrics scenes (PRD 7.5). */
 export function LyricsStage({ screen }: ScreenProps) {
   const track = usePlayback((v) => v.track);
   const status = usePlayback((v) => v.status);
@@ -40,8 +40,10 @@ function TrackContent({ screen, track, lyrics, paused }: TrackProps & { lyrics: 
   const nudge = useSceneNudge(track.id);
   const palette = titleScene(track.id, nudge).palette[screen]; // title follows the first scene's colors
 
-  if (lyrics === null || lyrics.status === "loading") return <TitleCard track={track} mode="loading" palette={palette} />;
-  if (lyrics.status === "instrumental") return <DotsScreen palette={palette} />;
+  if (lyrics === null || lyrics.status === "loading") return <BreakScreen screen={screen} track={track} kind="loading" />;
+  if (lyrics.status === "instrumental") {
+    return <BreakScreen screen={screen} track={track} kind="instrumental" fromMs={0} untilMs={track.durationMs} />;
+  }
   if (lyrics.status === "synced") {
     return <SyncedLyrics key={track.id} screen={screen} track={track} lyrics={lyrics} paused={paused} nudge={nudge} />;
   }
@@ -53,9 +55,28 @@ function SyncedLyrics({ screen, track, lyrics, paused, nudge }: TrackProps & { l
   const plan = useMemo(() => planScenes(lines, track.id), [lines, track.id]);
   const cursor = useActiveWord(lines, track.durationMs);
 
-  if (lines.length === 0 || cursor.phase === "intro") {
+  if (lines.length === 0) {
     const palette = titleScene(track.id, nudge).palette[screen];
-    return <TitleCard track={track} mode={lines.length === 0 ? "ambient" : "loading"} palette={palette} />;
+    return <TitleCard track={track} mode="ambient" palette={palette} />;
+  }
+  // No lyric sung (intro, a long instrumental break, the outro): cover + title instead of dots.
+  if (cursor.phase === "intro") {
+    return <BreakScreen key="intro" screen={screen} track={track} kind="intro" fromMs={0} untilMs={lines[0]?.start ?? null} />;
+  }
+  if (cursor.phase === "gap") {
+    const last = lines[cursor.lineIndex];
+    const next = lines[cursor.lineIndex + 1];
+    if (last === undefined) return null; // cannot happen: a gap always follows a sung line
+    return (
+      <BreakScreen
+        key={`gap-${cursor.lineIndex}`}
+        screen={screen}
+        track={track}
+        kind={next === undefined ? "outro" : "interlude"}
+        fromMs={last.end}
+        untilMs={next?.start ?? Math.max(track.durationMs, last.end)}
+      />
+    );
   }
   return <SceneStage screen={screen} lines={lines} plan={plan} cursor={cursor} nudge={nudge} paused={paused} />;
 }
